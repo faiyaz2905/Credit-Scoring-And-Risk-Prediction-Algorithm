@@ -21,3 +21,16 @@ The project is organized into four sequential Jupyter notebooks:
 
 ## 💻 Web Application
 Includes a Flask-based web application (`demo/`) for interactive batch credit scoring and risk visualization.
+
+## 📊 Data Access
+The raw datasets for this project are from the [Kaggle Home Credit Default Risk](https://www.kaggle.com/competitions/home-credit-default-risk/data) competition. Due to GitHub's file size limits (100MB per file), the full multi-gigabyte CSV files are not included in this repository.
+
+**To run the notebooks from scratch:**
+1. Download the data from the link above.
+2. Place the CSV files in the root directory.
+
+## ⚡ Quick Start (No Data Required)
+You can still run predictions using the pre-trained models included in the `artifacts2/` folder:
+1. Open **`3.Pipeline.ipynb`**.
+2. Run the `CreditRiskPipeline` class cells.
+3. You can pass any sample data dictionary (formatted like `application_test.csv`) to the `predict()` method to see the score and risk band immediately.
