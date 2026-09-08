@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "excludeFiles": "{*.ipynb,*.pdf,*.csv,images/**,Test dataset/**,demo/credit_risk_results.csv,__pycache__/**,**/__pycache__/**}"
+    }
+  }
+}

@@ -14,10 +14,24 @@ if sys.platform == "win32":
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
 from flask import Flask, request, jsonify, render_template, send_file
+from flask_cors import CORS
 import pandas as pd
 from pipeline import CreditRiskPipeline
 
 app = Flask(__name__)
+allowed_origins = [
+    origin.strip()
+    for origin in os.environ.get("ALLOWED_ORIGINS", "*").split(",")
+    if origin.strip()
+]
+CORS(
+    app,
+    resources={
+        r"/predict": {"origins": allowed_origins},
+        r"/health": {"origins": allowed_origins},
+    },
+)
+
 pipeline = CreditRiskPipeline()
 
 # Store last results for download
@@ -67,6 +81,7 @@ def predict():
         return jsonify({
             "summary": summary,
             "preview": preview,
+            "results": results.to_dict(orient="records"),
             "total_rows": len(results),
         })
 

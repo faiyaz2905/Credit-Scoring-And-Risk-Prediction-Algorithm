@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CreditScope v2 - Advanced Credit Risk Analytics</title>
+    <meta name="description" content="Credit risk prediction and scoring dashboard with advanced filtering">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f4f7fe;
+            --card: #ffffff;
+            --card-hover: #fcfcfc;
+            --accent: #2b4aef;
+            --accent-light: #5870f2;
+            --green: #05cd99;
+            --yellow: #ffc107;
+            --orange: #ff9800;
+            --red: #e31a1a;
+            --text: #2b3674;
+            --text-dim: #a3aed0;
+            --border: #e0e5f2;
+            --radius: 16px;
+            --shadow: 0px 18px 40px rgba(112, 144, 176, 0.12);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .header h1 span {
+            color: var(--accent);
+        }
+
+        .header p {
+            color: var(--text-dim);
+            font-size: 1rem;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed #bcccf8;
+            border-radius: var(--radius);
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8faff;
+            margin-bottom: 30px;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: #eff4ff;
+            transform: translateY(-2px);
+        }
+
+        .upload-zone .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .upload-zone h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .upload-zone p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .upload-zone input {
+            display: none;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .progress-container {
+            max-width: 400px;
+            margin: 0 auto 15px;
+            background: var(--border);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 5px;
+            transition: width 0.4s ease;
+        }
+
+        .status-text {
+            color: var(--text-dim);
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .percentage {
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        /* Error */
+        .error-box {
+            display: none;
+            background: rgba(227, 26, 26, 0.05);
+            border: 1px solid var(--red);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            color: var(--red);
+            text-align: center;
+        }
+
+        .error-box button {
+            background: var(--red);
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        /* Summary Cards */
+        .summary {
+            display: none;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            border: none;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .card .label {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card.total .value {
+            color: var(--accent);
+        }
+
+        .card.low .value {
+            color: var(--green);
+        }
+
+        .card.medium .value {
+            color: var(--yellow);
+        }
+
+        .card.high .value {
+            color: var(--red);
+        }
+
+        .card.score .value {
+            color: #7b1fa2;
+        }
+
+        .card.anomaly .value {
+            color: var(--orange);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: var(--card);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filter-group label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .filter-group select:focus {
+            border-color: var(--accent);
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 12px rgba(43, 74, 239, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-light);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            background: #f8faff;
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            background: var(--card);
+            box-shadow: var(--shadow);
+            border: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: #f8faff;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 15px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: #fcfcfc;
+        }
+
+        /* Badges */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-low {
+            background: #e6f9f4;
+            color: var(--green);
+        }
+
+        .badge-medium {
+            background: #fff8e1;
+            color: var(--yellow);
+        }
+
+        .badge-high {
+            background: #fff3e0;
+            color: var(--orange);
+        }
+
+        .badge-very-high {
+            background: #ffebee;
+            color: var(--red);
+        }
+
+        .badge-anomaly {
+            background: #fff3e0;
+            color: var(--orange);
+        }
+
+        .badge-normal {
+            background: #f4f7fe;
+            color: var(--text-dim);
+        }
+
+        /* Score coloring */
+        .score-high {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .score-mid {
+            color: var(--yellow);
+            font-weight: 700;
+        }
+
+        .score-low {
+            color: var(--red);
+            font-weight: 700;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        /* Empty state */
+        .empty-filter {
+            padding: 40px;
+            text-align: center;
+            color: var(--text-dim);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Credit<span>Scope</span> v2</h1>
+        <p>Advanced Credit Risk Analytics Dashboard</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Upload -->
+        <div class="upload-zone" id="uploadZone">
+            <div class="icon">&#128202;</div>
+            <h3>Upload Applicant Data</h3>
+            <p>Drop your CSV file here or click to browse</p>
+            <input type="file" id="fileInput" accept=".csv">
+        </div>
+
+        <!-- Progress Loading -->
+        <div class="loading" id="loading">
+            <span class="percentage" id="progressPct">0%</span>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <p class="status-text" id="statusText">Preparing models...</p>
+        </div>
+
+        <!-- Error -->
+        <div class="error-box" id="errorBox">
+            <h3 style="margin-bottom: 8px;">Analysis Failed</h3>
+            <span id="errorMsg"></span>
+            <br>
+            <button onclick="resetUI()">Reset and Try Again</button>
+        </div>
+
+        <!-- Results Summary & Filters -->
+        <div class="summary" id="summary">
+            <div class="cards">
+                <div class="card total">
+                    <div class="value" id="totalCount">0</div>
+                    <div class="label">Total Applicants</div>
+                </div>
+                <div class="card low">
+                    <div class="value" id="lowCount">0</div>
+                    <div class="label">Low Risk</div>
+                </div>
+                <div class="card medium">
+                    <div class="value" id="medCount">0</div>
+                    <div class="label">Medium Risk</div>
+                </div>
+                <div class="card high">
+                    <div class="value" id="highCount">0</div>
+                    <div class="label">High Risk</div>
+                </div>
+                <div class="card score">
+                    <div class="value" id="avgScore">0</div>
+                    <div class="label">Avg Credit Score</div>
+                </div>
+                <div class="card anomaly">
+                    <div class="value" id="anomalyCount">0</div>
+                    <div class="label">Anomalies Detected</div>
+                </div>
+            </div>
+
+
+            <div class="actions">
+                <button class="btn btn-primary" onclick="downloadResults()">
+                    <span>Download Full CSV</span>
+                </button>
+                <button class="btn btn-outline" onclick="resetUI()">Analyze New Data</button>
+                <span style="margin-left: auto; color: var(--text-dim); font-size: 0.85rem; font-weight: 500;">
+                    Showing top <span id="displayCount">0</span> analysis results
+                </span>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>PD (Prob)</th>
+                            <th>Credit Score</th>
+                            <th>Risk Category</th>
+                            <th>Anomaly Status</th>
+                            <th>Prediction</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        CreditScope v2.0 &bull; Advanced Credit Risk Assessment System
+    </div>
+
+    <script>
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const loading = document.getElementById('loading');
+        const progressBar = document.getElementById('progressBar');
+        const progressPct = document.getElementById('progressPct');
+        const statusText = document.getElementById('statusText');
+        const errorBox = document.getElementById('errorBox');
+        const errorMsg = document.getElementById('errorMsg');
+        const summary = document.getElementById('summary');
+
+        let allResults = [];
+        let progressInterval;
+        const API_BASE = window.CREDITSCOPE_API_BASE || localStorage.getItem('creditscopeApiBase') || '';
+
+        // Drag & Drop
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                uploadFile(e.dataTransfer.files[0]);
+            }
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) uploadFile(fileInput.files[0]);
+        });
+
+        function animateProgress() {
+            let width = 0;
+            const stages = [
+                { limit: 20, text: "Reading data file...", speed: 30 },
+                { limit: 45, text: "Running preprocessing...", speed: 50 },
+                { limit: 70, text: "Processing ensemble models...", speed: 100 },
+                { limit: 92, text: "Finalizing risk scores...", speed: 200 }
+            ];
+
+            let stageIdx = 0;
+            progressBar.style.width = '0%';
+            progressPct.textContent = '0%';
+
+            progressInterval = setInterval(() => {
+                if (width < stages[stageIdx].limit) {
+                    width += 0.5;
+                    progressBar.style.width = width + '%';
+                    progressPct.textContent = Math.round(width) + '%';
+                    statusText.textContent = stages[stageIdx].text;
+                } else if (stageIdx < stages.length - 1) {
+                    stageIdx++;
+                }
+            }, 50);
+        }
+
+        function uploadFile(file) {
+            uploadZone.style.display = 'none';
+            loading.style.display = 'block';
+            errorBox.style.display = 'none';
+            summary.style.display = 'none';
+
+            animateProgress();
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch(`${API_BASE}/predict`, { method: 'POST', body: formData })
+                .then(res => {
+                    if (!res.ok) return res.json().then(data => { throw new Error(data.error || 'Server error'); });
+                    return res.json();
+                })
+                .then(data => {
+                    clearInterval(progressInterval);
+                    progressBar.style.width = '100%';
+                    progressPct.textContent = '100%';
+                    statusText.textContent = 'Complete!';
+
+                    setTimeout(() => {
+                        loading.style.display = 'none';
+                        allResults = data.results || data.preview || [];
+                        displayResults(data.summary, allResults);
+                    }, 500);
+                })
+                .catch(err => {
+                    clearInterval(progressInterval);
+                    loading.style.display = 'none';
+                    errorMsg.textContent = err.message;
+                    errorBox.style.display = 'block';
+                });
+        }
+
+        function displayResults(summaryData, results) {
+            document.getElementById('totalCount').textContent = summaryData.total;
+            document.getElementById('lowCount').textContent = summaryData.low_risk;
+            document.getElementById('medCount').textContent = summaryData.medium_risk;
+            document.getElementById('highCount').textContent = summaryData.high_risk;
+            document.getElementById('avgScore').textContent = summaryData.avg_score;
+            document.getElementById('anomalyCount').textContent = summaryData.anomalies;
+
+            renderTable(results);
+            summary.style.display = 'block';
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('resultsBody');
+            const displayCount = document.getElementById('displayCount');
+            tbody.innerHTML = '';
+
+            displayCount.textContent = data.length;
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+
+                // Risk badge
+                const risk = row.Risk_Category || 'Unknown';
+                let riskClass = 'badge-low';
+                if (risk.includes('Very High')) riskClass = 'badge-very-high';
+                else if (risk.includes('High')) riskClass = 'badge-high';
+                else if (risk.includes('Medium')) riskClass = 'badge-medium';
+
+                // Score color
+                const score = row.Credit_Score || 0;
+                let scoreClass = 'score-low';
+                if (score >= 400) scoreClass = 'score-high';
+                else if (score >= 250) scoreClass = 'score-mid';
+
+                // Anomaly badge
+                const anomScore = row.Anomaly_Score || 0;
+                const anomReason = row.Anomaly_Reason || 'N/A';
+                const isAnomaly = anomScore < 0;
+                const anomBadge = isAnomaly
+                    ? `<span class="badge badge-anomaly" title="${anomReason}">Anomaly</span>`
+                    : `<span class="badge badge-normal">Normal</span>`;
+
+                // Prediction badge
+                const pred = row.Prediction === 1
+                    ? '<span class="badge badge-very-high">Default</span>'
+                    : '<span class="badge badge-low">No Default</span>';
+
+                tr.innerHTML = `
+                    <td>${row.SK_ID_CURR}</td>
+                    <td>${(row.Probability_of_Default || 0).toFixed(4)}</td>
+                    <td class="${scoreClass}">${score}</td>
+                    <td><span class="badge ${riskClass}">${risk}</span></td>
+                    <td>${anomBadge}</td>
+                    <td>${pred}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+
+
+        function downloadResults() {
+            if (!allResults.length) {
+                errorMsg.textContent = 'No results available to download. Please run a prediction first.';
+                errorBox.style.display = 'block';
+                return;
+            }
+
+            const csv = toCsv(allResults);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'credit_risk_results.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function toCsv(rows) {
+            const headers = Object.keys(rows[0]);
+            const escapeCell = (value) => {
+                if (value === null || value === undefined) return '';
+                const text = String(value);
+                return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+            };
+
+            const body = rows.map(row => headers.map(header => escapeCell(row[header])).join(','));
+            return [headers.join(','), ...body].join('\n');
+        }
+
+        function resetUI() {
+            uploadZone.style.display = 'block';
+            loading.style.display = 'none';
+            errorBox.style.display = 'none';
+            summary.style.display = 'none';
+            fileInput.value = '';
+            clearInterval(progressInterval);
+        }
+    </script>
+</body>
+
+</html>
